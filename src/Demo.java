@@ -4,6 +4,7 @@ import Table.Table;
 import Payment.CardPayment;
 import Payment.CashPayment;
 import Payment.Payment;
+import Order.Billable;
 import Order.Order;
 import Order.OrderLine;
 import Enums.TableStatus;
@@ -22,7 +23,9 @@ public class Demo {
         story1_viewTables(restaurant);
         story2_seatParty(restaurant);
         story3_addToOrder(restaurant);
-        story4_takePayment(restaurant);
+        story4_filterMenu(restaurant);
+        story5_billWithTip(restaurant);
+        story6_takePayment(restaurant);
     }
 
     private static void setUpMenu() {
@@ -40,7 +43,7 @@ public class Demo {
     }
 
     private static void story1_viewTables(Restaurant r) {
-        //features: Encapsulation & defensive copying & enum
+        //features: Encapsulation & defensive copying & enum & array
         System.out.println("Story 1: View all Tables");
         Table[] tables = restaurant.getTables();
         System.out.println("Tables:");
@@ -92,9 +95,53 @@ public class Demo {
         System.out.println();
     }
 
-    private static void story4_takePayment(Restaurant r) {
-        //features: switch case and pattern matching & sealed interface
-        System.out.println("Story 4: Take payment");
+    private static void story4_filterMenu(Restaurant r) {
+        //features: lambda (Predicate) & method references & effectively final
+        // & polymorphism (each subclass toString) & sealed class + pattern matching
+        System.out.println("Story 7: Filter the menu");
+
+        Predicate<MenuItem> isFood = item -> item instanceof Foods;
+        Predicate<MenuItem> glutenFree= item -> item instanceof Foods f && f.isGlutenFree();
+
+        Money limit = Money.of(9.0);
+
+        Predicate<MenuItem> cheap = item -> item.getPrice().compareTo(limit) <0;
+        System.out.println("Gluten-free food:");
+        r.getMenu().filter(glutenFree).forEach(System.out::println);
+
+        System.out.println("Food under "+ limit + ":");
+        r.getMenu().filter(isFood.and(cheap)).forEach(System.out::println);
+
+        System.out.println("Not food:");
+        for (MenuItem item : r.getMenu().filter(isFood.negate())) {
+            System.out.println(item + " " + Menu.details(item));
+        }
+        System.out.println();
+    }
+
+    private static void story5_billWithTip(Restaurant r){
+        //features: interface default /private static methods 
+        // & custom immutable type
+        System.out.println("Story 5: Bill with tips and total");
+        var order1 = r.getTable(1).getOrder();  //LVTI
+        var order2 = r.getTable(2).getOrder();
+
+        System.out.println("Table 1 total: " + order1.total());
+        System.out.println("Table 1 with 10% tip: "+ order1.totalWithTip(0.1));
+        System.out.println("Unpaid acrosstable 1 and 2: " + 
+            Billable.sum(List.of(order1, order2)));
+
+        Money bill = order1.total();
+        bill.plus(Money.of(5));
+        System.out.println("after bill.plus(5) " + bill + " (unchanged - Money is immutable");
+        bill = bill.plus(Money.of(5));
+        System.out.println("After bill = bill.plus(5): " +bill);
+        System.out.println();
+    }
+
+    private static void story6_takePayment(Restaurant r) {
+        //features: switch pattern matching & sealed interface
+        System.out.println("Story 6: Take payment");
         Money totalCard = r.getTable(1).getOrder().total();
         r.pay(1, new CardPayment(totalCard));
         r.pay(2, new CashPayment(r.getTable(2).getOrder().total(), 
@@ -105,6 +152,11 @@ public class Demo {
                 System.out.println(t.getNumber() + ". " + label(t));
         }
         System.out.println();
+    }
+
+    private static void story5_dailyTotals(Restaurant r) {
+        System.out.println("Story 5: Daily Totals");
+        r.getTotalRevenue();
     }
 
     private static String label(Table t) {
