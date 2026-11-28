@@ -12,7 +12,7 @@ public class Restaurant {
     private Money totalRevenue = Money.ZERO;
 
     public Restaurant(int numberOfTables) {
-        tables = new Table[numberOfTables];
+        tables = new Table[numberOfTables]; //array
         for (int i=0; i < tables.length; i++) {
             tables[i] = new Table(i + 1);
         }

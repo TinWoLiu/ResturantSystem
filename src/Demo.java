@@ -26,6 +26,8 @@ public class Demo {
         story4_filterMenu(restaurant);
         story5_billWithTip(restaurant);
         story6_takePayment(restaurant);
+        story7_dailyTotals(restaurant);
+        callByValue(restaurant);
     }
 
     private static void setUpMenu() {
@@ -45,7 +47,7 @@ public class Demo {
     private static void story1_viewTables(Restaurant r) {
         //features: Encapsulation & defensive copying & enum & array
         System.out.println("Story 1: View all Tables");
-        Table[] tables = restaurant.getTables();
+        Table[] tables = restaurant.getTables(); //array
         System.out.println("Tables:");
         for (Table t : tables) {
                 System.out.println(t.getNumber() + ". " + label(t));
@@ -84,6 +86,7 @@ public class Demo {
 
     private static void story3_addToOrder(Restaurant r) {
         //features: method overloading & varargs & records & StringBuilder
+        // & interface
         System.out.println("Story 3: Add items to an order");
         r.getTable(1).getOrder().add(r.getMenu().findById(2));
         r.getTable(1).getOrder().add(r.getMenu().findById(5),2);
@@ -103,7 +106,8 @@ public class Demo {
         Predicate<MenuItem> isFood = item -> item instanceof Foods;
         Predicate<MenuItem> glutenFree= item -> item instanceof Foods f && f.isGlutenFree();
 
-        Money limit = Money.of(9.0);
+        Money limit = Money.of(9.0); //effectively final 
+        //limit = Money.of(5);
 
         Predicate<MenuItem> cheap = item -> item.getPrice().compareTo(limit) <0;
         System.out.println("Gluten-free food:");
@@ -121,7 +125,7 @@ public class Demo {
 
     private static void story5_billWithTip(Restaurant r){
         //features: interface default /private static methods 
-        // & custom immutable type
+        // & custom immutable type && LVTI
         System.out.println("Story 5: Bill with tips and total");
         var order1 = r.getTable(1).getOrder();  //LVTI
         var order2 = r.getTable(2).getOrder();
@@ -143,20 +147,55 @@ public class Demo {
         //features: switch pattern matching & sealed interface
         System.out.println("Story 6: Take payment");
         Money totalCard = r.getTable(1).getOrder().total();
-        r.pay(1, new CardPayment(totalCard));
-        r.pay(2, new CashPayment(r.getTable(2).getOrder().total(), 
-        Money.of(4.5)));
-        Table[] tables = restaurant.getTables();
-        System.out.println("Tables:");
-        for (Table t : tables) {
+        System.out.println(r.pay(1, new CardPayment(totalCard)));
+        System.out.println(r.pay(2, new CashPayment(r.getTable(2).getOrder().total(), 
+        Money.of(10))));
+        
+        try {
+            new CashPayment(Money.of(10), Money.of(5));
+        } catch (IllegalArgumentException e) {
+            System.out.println("Underpaid: " + e.getMessage());
+        }
+        for (Table t : r.getTables()) {
                 System.out.println(t.getNumber() + ". " + label(t));
         }
         System.out.println();
     }
 
-    private static void story5_dailyTotals(Restaurant r) {
-        System.out.println("Story 5: Daily Totals");
-        r.getTotalRevenue();
+    private static void story7_dailyTotals(Restaurant r) {
+        System.out.println("Story 7: Daily Totals");
+        System.out.println("today's sales: " + r.getTotalRevenue());
+        System.out.println();
+    }
+
+    private static void callByValue(Restaurant r) {
+        //feature: call-by-Value
+        System.out.println("call-by-value");
+
+        int guests = 3;
+        changeGuests(guests);
+        System.out.println("guests after changeGuests(): " + guests);   // still 3
+        // , the 10 was only changed in the argument
+
+        Order order = new Order();
+        addFreeCola(order, r);
+        System.out.println("After addFreeCola(): " + order.getLines());  // object changed
+
+        replaceOrder(order);
+        System.out.println("After replaceOrder(): " + order.getLines()); // still has the Cola
+
+    }
+
+    private static void changeGuests(int g) {
+        g =10;
+    }
+
+    private static void addFreeCola(Order order, Restaurant r) {
+        order.add(r.getMenu().findById(5));   // the copy points at the SAME object
+    }
+
+    private static void replaceOrder(Order order) {
+        order = new Order();       // only the local copy now points somewhere else
     }
 
     private static String label(Table t) {

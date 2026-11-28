@@ -6,7 +6,7 @@ import java.util.function.Predicate;
 
 public class Menu {
 
-    private final List<MenuItem> items = new ArrayList<>();
+    private final List<MenuItem> items = new ArrayList<>(); //arraylist
 
     //varargs
     public void add(MenuItem... newItems) {
