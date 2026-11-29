@@ -122,7 +122,7 @@ public class Main {
             }
         }
         CashPayment payment = new CashPayment(total, paidSoFar);
-        System.out.println(restaurant.pay(table.getNumber(), payment));
+        System.out.println(restaurant.pay(t.getNumber(), payment));
     }
 
     private static boolean orderScreen(int t, Order draft) {
