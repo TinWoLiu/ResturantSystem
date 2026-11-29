@@ -15,7 +15,7 @@ import java.util.function.Predicate;
 
 public class Demo {
 
-    private static final Restaurant restaurant = new Restaurant(5);
+    private static final Restaurant restaurant = new Restaurant(5); //array
     
     public static void main(String[] args) {
         setUpMenu();
@@ -50,7 +50,7 @@ public class Demo {
         Table[] tables = restaurant.getTables(); //array
         System.out.println("Tables:");
         for (Table t : tables) {
-                System.out.println(t.getNumber() + ". " + label(t));
+            System.out.println(t.getNumber() + ". " + label(t));
         }
         System.out.println();
     }
@@ -114,6 +114,7 @@ public class Demo {
         Predicate<MenuItem> cheap = item -> item.getPrice().compareTo(limit) <0;
         System.out.println("Gluten-free food:");
         r.getMenu().filter(glutenFree).forEach(System.out::println);
+        //method referencing 
 
         System.out.println("Food under "+ limit + ":");
         r.getMenu().filter(isFood.and(cheap)).forEach(System.out::println);

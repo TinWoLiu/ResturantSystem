@@ -121,6 +121,8 @@ public class Main {
                         + ". Still owed: " + total.minus(paidSoFar));
             }
         }
+        CashPayment payment = new CashPayment(total, paidSoFar);
+        System.out.println(restaurant.pay(table.getNumber(), payment));
     }
 
     private static boolean orderScreen(int t, Order draft) {
