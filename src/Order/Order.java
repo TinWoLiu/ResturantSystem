@@ -51,7 +51,8 @@ public class Order implements Billable{
         lines.add(new OrderLine(item, quantity));
     }
 
-    // vararg
+    // vararg, let you pass multiple variable in an argument 
+        // if they are the same type
     public void addAll(MenuItem... items){
         for (MenuItem item : items) {
             add(item);
@@ -62,7 +63,7 @@ public class Order implements Billable{
         return lines.isEmpty();
     }
 
-    public List<OrderLine> getLines() {
+    public List<OrderLine> getLines() { //List
         return new ArrayList<>(lines);
     }
 

@@ -23,7 +23,7 @@ public class Table {
         this(number, DEFAULT_CAPACITY);
     }
 
-    //this. 
+    //this. refers to the field 
     //method overloading, same method name, accept different parameters
     public Table(int number, int capacity) {
         //this.number, this.capacity refers to the class variables

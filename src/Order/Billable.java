@@ -14,11 +14,12 @@ public interface Billable {
         return amount.plus(amount.times(rate));
     }
 
+    //default, can be overwritten
     default Money totalWithTip(double tipRate) {
         return addPercent (total(), tipRate);
     }
 
-    
+    //static utility, no override
     static Money sum(List<? extends Billable> bills) {
     //List< ? extends Billable>, every list that implements billable
         Money result = Money.ZERO;

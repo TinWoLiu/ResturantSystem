@@ -56,7 +56,7 @@ public class Demo {
     }
 
     private static void story2_seatParty(Restaurant r) {
-        //features: Encapsulation & this()/this. & enum 
+        //features: this()/this.  
         // & Method Overloading 
         // & exceptions (checked/unchecked)
         System.out.println("Story 2: Seat a party");
@@ -86,12 +86,13 @@ public class Demo {
 
     private static void story3_addToOrder(Restaurant r) {
         //features: method overloading & varargs & records & StringBuilder
-        // & interface
+        // & interface with default/private/static methods & LVTI
         System.out.println("Story 3: Add items to an order");
         r.getTable(1).getOrder().add(r.getMenu().findById(2));
         r.getTable(1).getOrder().add(r.getMenu().findById(5),2);
+        var chips = r.getMenu().findById(4); // LVTI
         r.getTable(1).getOrder().addAll(r.getMenu().findById(4), 
-        r.getMenu().findById(4));
+        chips);
       
         r.getTable(2).getOrder().add(r.getMenu().findById(7),1);
         System.out.println(r.getTable(1).getOrder().receipt(1));
@@ -100,11 +101,12 @@ public class Demo {
 
     private static void story4_filterMenu(Restaurant r) {
         //features: lambda (Predicate) & method references & effectively final
-        // & polymorphism (each subclass toString) & sealed class + pattern matching
+        //pattern matching
         System.out.println("Story 7: Filter the menu");
 
         Predicate<MenuItem> isFood = item -> item instanceof Foods;
         Predicate<MenuItem> glutenFree= item -> item instanceof Foods f && f.isGlutenFree();
+        //pattern matching
 
         Money limit = Money.of(9.0); //effectively final 
         //limit = Money.of(5);
@@ -138,13 +140,13 @@ public class Demo {
         Money bill = order1.total();
         bill.plus(Money.of(5));
         System.out.println("after bill.plus(5) " + bill + " (unchanged - Money is immutable");
-        bill = bill.plus(Money.of(5));
-        System.out.println("After bill = bill.plus(5): " +bill);
+        // bill = bill.plus(Money.of(5));
+        // System.out.println(bill);
         System.out.println();
     }
 
     private static void story6_takePayment(Restaurant r) {
-        //features: switch pattern matching & sealed interface
+        //features: sealed interface
         System.out.println("Story 6: Take payment");
         Money totalCard = r.getTable(1).getOrder().total();
         System.out.println(r.pay(1, new CardPayment(totalCard)));
